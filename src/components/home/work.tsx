@@ -51,6 +51,7 @@ function ProjectCard({ project }: { project: Project }) {
           <span className="text-xs text-subtle">{project.metrics[0].label}</span>
         </p>
       ) : null}
+      {project.metricsNote ? <p className="mt-1 text-[0.7rem] leading-snug text-subtle">{project.metricsNote}</p> : null}
       <TagList items={project.stack.slice(0, 5)} className="mt-5" label={`${project.name} stack`} />
       <span className="mt-6 inline-flex items-center gap-1.5 text-sm font-medium text-fg" aria-hidden="true">
         Case study

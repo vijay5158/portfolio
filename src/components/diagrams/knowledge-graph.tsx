@@ -107,10 +107,10 @@ const queries: Query[] = [
     route: "graph",
     stages: [
       { name: "Route", detail: "Relational question: the router sends it down the graph path." },
-      { name: "Seed", detail: "Hybrid search (pgvector + full-text) matches the topic and the location.", nodes: ["warehouse", "lisbon"] },
+      { name: "Retrieve", detail: "Hybrid retrieval (vector + full-text/keyword) matches the topic and the location.", nodes: ["warehouse", "lisbon"] },
       {
         name: "Hop 1",
-        detail: "Traverse out from both seeds: companies in the topic, events in the location.",
+        detail: "Traverse out from both matches: companies in the topic, events in the location.",
         nodes: ["northwind", "robotics", "expansion"],
         edges: [["warehouse", "northwind"], ["warehouse", "robotics"], ["lisbon", "expansion"]],
       },
@@ -144,11 +144,11 @@ const queries: Query[] = [
     route: "sql",
     stages: [
       { name: "Route", detail: "Counting question: the router sends it to typed SQL, not to the graph or the LLM." },
-      { name: "Typed SQL", detail: "A typed, parameterised aggregate runs over the indexed mentions for the resolved entity.", nodes: ["northwind"] },
+      { name: "Typed SQL", detail: "The question runs as a typed SQL query.", nodes: ["northwind"] },
       { name: "Answer", detail: "The exact count comes from the database. No model estimates a number from text." },
     ],
     answer: "Returned verbatim from a SQL aggregate: an exact count, not a generated estimate.",
-    evidence: [{ text: "count(mentions) · entity = Northwind Robotics · window = last 30 days", source: "Typed SQL template" }],
+    evidence: [{ text: "Typed SQL query (illustrative)", source: "Exact value from the database" }],
   },
 ];
 

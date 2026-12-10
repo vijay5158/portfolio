@@ -29,8 +29,8 @@ export function Hero() {
             </span>
           </h1>
           <p className="mt-6 max-w-xl text-base leading-relaxed text-muted sm:text-lg">
-            Senior Backend Engineer with {profile.experienceYears} years building multi-agent workflows, GraphRAG retrieval
-            and event-driven distributed backends in Python. I own these systems end to end, from ingestion and state to
+            Senior Backend Engineer with {profile.experienceYears} years of experience. I build multi-agent workflows, GraphRAG
+            retrieval and event-driven distributed backends in Python, and own them end to end, from ingestion and state to
             evaluation.
           </p>
           <div className="mt-9 flex flex-wrap items-center gap-2.5">

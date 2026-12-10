@@ -59,12 +59,12 @@ export function MetricCompare({ items, className }: { items: Comparison[]; class
 export function EvalFlow() {
   const stages = [
     { k: "Question", d: "One of 100 evaluation questions" },
-    { k: "Retrieval", d: "Hybrid seed → multi-hop → rerank", judge: "Judge A: did retrieval surface the evidence the question needs?" },
-    { k: "Generation", d: "Answer from reranked evidence", judge: "Judge B: is every answer sentence supported by that evidence?" },
+    { k: "Retrieval", d: "Hybrid retrieval → multi-hop → rerank", judge: "Scored on its own, independent of the final answer" },
+    { k: "Generation", d: "Answer from reranked evidence", judge: "Scored separately: unsupported answer sentences" },
   ];
   return (
     <div className="rounded-2xl border border-line bg-bg-elevated p-5 sm:p-6">
-      <p className="eyebrow">LLM-as-a-judge · two independent scores</p>
+      <p className="eyebrow">LLM-as-a-judge · retrieval scored separately from generation</p>
       <ol className="mt-5 grid gap-3 md:grid-cols-3">
         {stages.map((s, i) => (
           <li key={s.k} className="relative rounded-xl border border-line bg-surface p-4">
@@ -80,8 +80,8 @@ export function EvalFlow() {
         ))}
       </ol>
       <p className="mt-5 text-sm leading-relaxed text-muted">
-        Two scores instead of one: a drop in answer quality is attributed to the retrieval stage or the generation stage,
-        not just observed. Unsupported answer sentences are the generation-side signal, and they fell from{" "}
+        Scoring the stages separately means a drop in answer quality can be traced to retrieval or to generation instead
+        of only being observed. Unsupported answer sentences are the generation-side signal, and they fell from{" "}
         <span className="font-mono text-fg">7.1%</span> to <span className="font-mono text-fg">3.3%</span>.
       </p>
     </div>

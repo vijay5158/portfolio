@@ -9,8 +9,8 @@ export function Impact() {
       id="impact"
       index="01"
       label="Impact"
-      title="Results measured in production"
-      intro="Results from systems I designed and shipped. Each one links to the work behind it."
+      title="Measured results"
+      intro="Numbers from systems I designed and built. Each one links to the work behind it."
     >
       <ul className="reveal grid overflow-hidden rounded-2xl border border-line bg-line sm:grid-cols-2 lg:grid-cols-3" style={{ gap: "1px" }}>
         {impactMetrics.map((m) => (

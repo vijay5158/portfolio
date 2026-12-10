@@ -45,7 +45,7 @@ export const experience: Company[] = [
         start: "2025-01",
         end: "2025-12",
         summary:
-          "Designed and delivered EZ Lab, a multi-tenant, event-driven workspace platform, plus the integration layer between AI services and ERP systems.",
+          "Designed and delivered EZ Lab, a multi-tenant, event-driven workspace platform, and built event-driven integrations between AI microservices and ERP systems.",
         highlights: [
           "Designed and delivered EZ Lab, a multi-tenant, event-driven microservices platform on FastAPI, PostgreSQL and Kubernetes.",
           "Implemented role-based access control and row-level data isolation between tenants.",
@@ -62,7 +62,7 @@ export const experience: Company[] = [
         start: "2023-09",
         end: "2024-12",
         summary:
-          "Shipped containerized services and the first generation of internal AI tools, including a production RAG pipeline.",
+          "Shipped containerized microservices and AI tools, including a production RAG pipeline.",
         highlights: [
           "Designed and deployed containerized microservices for EZ Secure Transfer on FastAPI, PostgreSQL and Kubernetes.",
           "Delivered the AI tools Flip.AI, Read.AI, Translate.AI and Consult.AI, improving expert output by 50%.",

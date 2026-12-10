@@ -23,7 +23,7 @@ export const skillGroups: SkillGroup[] = [
   },
   {
     name: "LLM platforms",
-    note: "Providers in production",
+    note: "Providers I work with",
     items: ["OpenAI", "Anthropic Claude", "Google Gemini", "Vertex AI", "AWS Bedrock"],
   },
   {

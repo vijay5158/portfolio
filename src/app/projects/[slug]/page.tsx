@@ -101,6 +101,7 @@ export default async function ProjectPage({ params }: Params) {
               ))}
             </dl>
           ) : null}
+          {project.metricsNote ? <p className="mt-3 text-xs text-subtle">{project.metricsNote}</p> : null}
         </Container>
       </header>
 
@@ -165,15 +166,16 @@ export default async function ProjectPage({ params }: Params) {
                 <p className="mt-4 mb-6 max-w-3xl text-base leading-relaxed text-muted">
                   A vector-only pipeline would retrieve passages about &ldquo;warehouse automation&rdquo; and passages
                   about &ldquo;Lisbon&rdquo;, but the investor link sits in a third document that mentions neither.
-                  Traversal joins them. The entities below are fictional; the retrieval steps are the real design.
+                  Traversal joins them. The entities below are fictional; the walkthrough illustrates how Radar&apos;s
+                  retrieval capabilities combine.
                 </p>
                 <KnowledgeGraph />
               </section>
               <section aria-labelledby="results" className="space-y-6">
                 <H2 id="results">Results & evaluation</H2>
                 <p className="max-w-3xl text-base leading-relaxed text-muted">
-                  Measured with a custom evaluation pipeline on a 100-question dataset, using LLM-as-a-judge. Lower is
-                  better for every metric below.
+                  Lower is better for every metric below. Answer quality was evaluated with a custom LLM-as-a-judge
+                  pipeline on a 100-question dataset.
                 </p>
                 <MetricCompare
                   items={[
@@ -186,7 +188,7 @@ export default async function ProjectPage({ params }: Params) {
                   {[
                     ["~$0.003", "per query"],
                     ["100", "question evaluation set"],
-                    ["2", "independent judges: retrieval & generation"],
+                    ["LLM-as-a-judge", "retrieval and generation scored separately"],
                   ].map(([v, l]) => (
                     <div key={l} className="bg-bg p-5">
                       <dt className="sr-only">{l}</dt>

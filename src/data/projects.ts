@@ -13,6 +13,8 @@ export type Project = {
   summary: string;
   stack: string[];
   metrics: ProjectMetric[];
+  /** Shown under the metrics when they are role-level rather than project-specific. */
+  metricsNote?: string;
   problem: string[];
   solution: string[];
   architecture: Block[];
@@ -46,20 +48,20 @@ export const projects: Project[] = [
     ],
     solution: [
       "A multi-agent platform that owns the whole lifecycle. Email comes in through ingestion we control. An intent router classifies it, and a LangGraph supervisor hands the work to focused worker agents.",
-      "Agents change things only through custom tools (database queries, file operations and workspace actions), and their state persists across the life of a thread. The project planning agent and the conversational Copilot are parts of this platform, not separate products.",
+      "Agents act through custom tools (database queries, file operations and workspace actions), and their state persists across the life of a thread. The project planning agent and the conversational Copilot are parts of this platform, not separate products.",
     ],
     architecture: [
       {
         title: "Owned email ingestion",
-        body: "AWS SES receives inbound mail, Amazon S3 keeps every raw message, and FastAPI services parse it. We built this instead of using Gmail API integrations, which hit rate limits and other restrictions.",
+        body: "AWS SES receives inbound mail, Amazon S3 stores it, and Python/FastAPI services process it. We built this custom ingestion instead of relying on Gmail API integrations, because of their rate limits and other restrictions.",
       },
       {
         title: "Thread context and idempotency",
-        body: "Each message is attached to its email thread before any agent sees it. Duplicates are detected and skipped, so a re-sent or forwarded email never creates a second task.",
+        body: "Email thread context management keeps each message tied to its conversation. Duplicate prevention and idempotent processing mean duplicate emails don't create duplicate tasks.",
       },
       {
         title: "Intent-aware routing",
-        body: "An intent router classifies each email (new request, feedback, follow-up) and sends it down the right path, so downstream agents stay small.",
+        body: "Intent-aware routing classifies each email's intent and routes it, so downstream agents stay small and focused.",
       },
       {
         title: "Supervisor–worker orchestration",
@@ -71,17 +73,17 @@ export const projects: Project[] = [
       },
       {
         title: "Project planning agent",
-        body: "Hybrid retrieval over historical projects (PostgreSQL, pgvector, BM25 and semantic search) grounds dependency-mapped task plans in how similar work actually went.",
+        body: "Retrieves historical projects with PostgreSQL, pgvector, BM25 and semantic search, and generates dependency-mapped task plans. It improved delivery predictability by 25%.",
       },
       {
         title: "Conversational Copilot",
-        body: "An intent-aware RAG Copilot for the operations team. Conversation context compression keeps long sessions useful while cutting LLM token consumption by 30%.",
+        body: "An intent-aware conversational RAG Copilot. Conversation context compression cut LLM token consumption by 30%.",
       },
     ],
     decisions: [
       {
         title: "Own the inbox instead of integrating with it",
-        body: "Gmail API integrations brought rate limits and other restrictions we couldn't engineer around. Receiving mail on SES and keeping raw messages in S3 put throughput, retries and replay under our control.",
+        body: "Gmail API integrations came with rate limits and other restrictions. Building custom ingestion on SES and S3 instead meant the email pipeline was ours to design and operate.",
       },
       {
         title: "Supervisor–worker over one large agent",
@@ -93,11 +95,11 @@ export const projects: Project[] = [
       },
       {
         title: "Retrieve before you plan",
-        body: "The planning agent doesn't invent plans from scratch. It retrieves comparable historical projects first. Grounding plans in how similar work actually went is how the agent improved delivery predictability by 25%.",
+        body: "The planning agent doesn't invent plans from scratch. It retrieves comparable historical projects first, then generates a dependency-mapped plan. The planning agent improved delivery predictability by 25%.",
       },
       {
         title: "Compress context instead of growing it",
-        body: "Long Copilot conversations are compressed rather than replayed in full, which cut token consumption by 30% while keeping the conversation's intent intact.",
+        body: "Conversation context is compressed rather than replayed in full, which cut LLM token consumption by 30%.",
       },
     ],
     diagram: "ops",
@@ -120,17 +122,17 @@ export const projects: Project[] = [
       { value: "~$0.003", label: "per query" },
     ],
     problem: [
-      "Questions about social and news content are rarely \"find the passage that looks like this.\" Most are about relationships (who is connected to what, which events involve which organizations) or about numbers (how many, how often).",
+      "Questions about social and news content are often not \"find the passage that looks like this.\" Many are about relationships (who is connected to what, which events involve which organizations) or about numbers (how many, how often).",
       "A vector-only RAG pipeline retrieves chunks that look similar to the question. It has no notion of entities or the links between them, and it answers counting questions by guessing from text.",
     ],
     solution: [
-      "Content is indexed into a knowledge graph, not only a vector store. An LLM extracts entities and facts from each chunk, a second LLM pass verifies them, and the results live in PostgreSQL next to pgvector embeddings and full-text indexes.",
-      "At query time a router sends numerical questions to typed SQL. Everything else goes through hybrid seed retrieval, multi-hop graph traversal and LLM reranking before an answer is generated.",
+      "Content is indexed into a knowledge graph, not only a vector store. An LLM extracts entities and facts, a second LLM pass verifies them, and retrieval runs on PostgreSQL and pgvector with full-text and keyword search alongside.",
+      "At query time, numerical questions are routed to typed SQL. Other questions combine hybrid retrieval, multi-hop graph traversal and LLM reranking before an answer is generated.",
     ],
     architecture: [
       {
         title: "Entity and fact extraction",
-        body: "An LLM (Gemini on Vertex AI) turns each chunk of content into typed entities and facts that become graph nodes and edges.",
+        body: "LLM-based extraction turns content into entities and facts that make up the knowledge graph.",
       },
       {
         title: "Fact verification",
@@ -141,12 +143,12 @@ export const projects: Project[] = [
         body: "Indexing results are cached per chunk, so content that was already processed isn't extracted again.",
       },
       {
-        title: "Hybrid seed retrieval",
-        body: "Vector similarity (pgvector) and full-text keyword search find the entry points into the graph together.",
+        title: "Hybrid retrieval",
+        body: "Vector similarity search (pgvector) combined with full-text and keyword search.",
       },
       {
         title: "Multi-hop traversal",
-        body: "From those seeds, traversal follows typed relationships across documents to collect evidence that no single chunk contains.",
+        body: "Traversal follows relationships across documents to collect evidence that no single chunk contains.",
       },
       {
         title: "LLM reranking",
@@ -158,7 +160,7 @@ export const projects: Project[] = [
       },
       {
         title: "Evaluation pipeline",
-        body: "A custom LLM-as-a-judge pipeline scores retrieval and generation separately against a 100-question dataset.",
+        body: "A custom LLM-as-a-judge evaluation pipeline, run on a 100-question dataset, scores retrieval separately from generation.",
       },
     ],
     decisions: [
@@ -203,18 +205,19 @@ export const projects: Project[] = [
       { value: "60%", label: "lower notification latency" },
       { value: "30%", label: "higher expert throughput" },
     ],
+    metricsNote: "Results from my 2025 Backend Engineer role, which included EZ Lab and its integrations.",
     problem: [
       "Teams needed one workspace for projects, tracking and collaboration. Many organizations had to share the same infrastructure without seeing each other's data, and status changes had to reach people as they happened.",
       "The workspace also had to work with the systems around it: AI microservices doing the work, and ERP systems tracking it.",
     ],
     solution: [
       "EZ Lab is a set of FastAPI microservices on Kubernetes with PostgreSQL as the system of record. Role-based access control and row-level data isolation keep tenants apart.",
-      "Changes are published as events. Redis Pub/Sub fans them out to WebSocket connections for real-time notifications, Celery workers run scheduled tracking and follow-up jobs, and an event-driven integration layer connects AI microservices and ERP systems.",
+      "Asynchronous notification services run on Redis Pub/Sub and WebSockets, Celery-based scheduling handles project tracking, follow-ups and work-in-progress management, and event-driven integration infrastructure connects AI microservices and ERP systems.",
     ],
     architecture: [
       {
         title: "Microservices on Kubernetes",
-        body: "Containerized FastAPI services deployed on Kubernetes, each owning one area of the workspace.",
+        body: "FastAPI microservices deployed on Kubernetes.",
       },
       {
         title: "RBAC and row-level isolation",
@@ -222,7 +225,7 @@ export const projects: Project[] = [
       },
       {
         title: "Asynchronous notifications",
-        body: "Services publish to Redis Pub/Sub, and a notification service pushes updates to clients over WebSockets.",
+        body: "Notification services built on Redis Pub/Sub and WebSockets.",
       },
       {
         title: "Scheduled work",
@@ -230,7 +233,7 @@ export const projects: Project[] = [
       },
       {
         title: "Event-driven integrations",
-        body: "An integration layer connects AI microservices and ERP systems through events, which raised expert throughput by 30%.",
+        body: "Event-driven integration infrastructure connecting AI microservices and ERP systems. It increased expert throughput by 30%.",
       },
     ],
     decisions: [
@@ -239,12 +242,12 @@ export const projects: Project[] = [
         body: "RBAC plus row-level data isolation means tenant boundaries hold in the data layer itself, not just in the UI or one service's code path.",
       },
       {
-        title: "Push instead of poll",
-        body: "Publishing changes to Redis Pub/Sub and pushing them over WebSockets cut notification latency by 60%.",
+        title: "Asynchronous, event-driven notifications",
+        body: "Notifications run as asynchronous services on Redis Pub/Sub and WebSockets, decoupled from the services that produce changes.",
       },
       {
         title: "Integrate through events",
-        body: "AI services and ERP systems are linked by events rather than tight coupling, so each side can change and scale on its own schedule.",
+        body: "AI microservices and ERP systems are connected through events, so neither side has to call the other directly.",
       },
     ],
     diagram: "ezlab",
@@ -257,7 +260,7 @@ export const projects: Project[] = [
     kicker: "Production RAG",
     context: "EZ Works · 2023–2024 · Production",
     summary:
-      "A production RAG application for market research, with semantic search over 10,000+ embedded documents in OpenSearch and answers generated by Mistral on AWS Bedrock.",
+      "A production RAG application for market research: semantic search over 10,000+ document embeddings in OpenSearch, with answers generated by Mistral on AWS Bedrock.",
     stack: ["OpenSearch", "AWS Bedrock", "Mistral", "Semantic search", "RAG"],
     metrics: [
       { value: "45%", label: "faster market research turnaround" },
@@ -265,25 +268,25 @@ export const projects: Project[] = [
       { value: "50%", label: "higher expert output across the AI tools suite" },
     ],
     problem: [
-      "Market research meant manually searching a large document library for every question, then reading and synthesizing by hand.",
+      "Market research questions had to be answered from a large body of documents, and turnaround time was the bottleneck.",
     ],
     solution: [
-      "Consult.AI embeds the library (more than 10,000 documents) into an OpenSearch vector index. A researcher's question is answered by semantic search over that index, and the retrieved context goes to Mistral on AWS Bedrock to generate the answer.",
-      "It shipped as one of a suite of internal AI tools, alongside Flip.AI, Read.AI and Translate.AI, that together raised expert output by 50%.",
+      "Consult.AI stores 10,000+ document embeddings in OpenSearch. A question is answered by semantic search over that index, and the retrieved context goes to Mistral on AWS Bedrock to generate the answer. It cut market research turnaround time by 45%.",
+      "It shipped alongside the AI tools Flip.AI, Read.AI and Translate.AI, which together improved expert output by 50%.",
     ],
     architecture: [
-      { title: "Embedding pipeline", body: "Documents are embedded and stored in OpenSearch, 10,000+ in production." },
+      { title: "Embeddings in OpenSearch", body: "10,000+ document embeddings in an OpenSearch vector index." },
       { title: "Semantic search", body: "Questions are matched against the vector index by meaning, not keywords alone." },
       { title: "Generation on Bedrock", body: "Retrieved context is passed to Mistral via AWS Bedrock to produce the answer." },
     ],
     decisions: [
       {
-        title: "Retrieval-augmented, not fine-tuned",
-        body: "Grounding answers in retrieved documents keeps them tied to the research library, which changes constantly.",
+        title: "Ground answers in retrieved documents",
+        body: "Answers are generated from documents retrieved by semantic search, so they stay tied to the research material.",
       },
       {
         title: "Managed model access",
-        body: "AWS Bedrock gave production access to Mistral without running model infrastructure ourselves.",
+        body: "AWS Bedrock provides Mistral as a managed model, so no model hosting had to be run in-house.",
       },
     ],
     diagram: "consult",
@@ -294,7 +297,7 @@ export const projects: Project[] = [
     name: "PAATHSHAALA",
     title: "PAATHSHAALA: Real-time E-learning Platform",
     kicker: "Real-time systems",
-    context: "Independent project · 2021",
+    context: "Personal project · 2021",
     summary:
       "A real-time e-learning platform with in-browser video classes, assessments and attendance management, including face-recognition attendance.",
     stack: ["React", "Redux", "Django REST Framework", "WebRTC", "WebSockets", "Redis", "MySQL", "Docker"],
@@ -303,11 +306,11 @@ export const projects: Project[] = [
       "Online classes needed more than a video call: assessments, attendance and day-to-day class workflows in one place, working in real time.",
     ],
     solution: [
-      "A React + Redux client on a Django REST Framework backend with MySQL. Video runs peer-to-peer over WebRTC, live classroom events move over WebSockets with Redis, and the whole stack runs in Docker.",
+      "A React + Redux client on a Django REST Framework backend with MySQL. Video conferencing uses WebRTC, real-time features use WebSockets and Redis, and services run in Docker.",
     ],
     architecture: [
-      { title: "Video conferencing", body: "Peer-to-peer video classes over WebRTC." },
-      { title: "Real-time classroom", body: "WebSockets with Redis carry live events between participants." },
+      { title: "Video conferencing", body: "Video classes over WebRTC." },
+      { title: "Real-time classroom", body: "Real-time features over WebSockets and Redis." },
       { title: "Assessments", body: "Student assessments built into the class workflow." },
       { title: "Attendance", body: "Attendance management, including face-recognition attendance." },
     ],

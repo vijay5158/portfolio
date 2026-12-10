@@ -3,7 +3,7 @@ export const site = {
   name: "Vijay Jangra",
   title: "Vijay Jangra — Senior Backend Engineer, Applied AI & Agentic Systems",
   description:
-    "Senior Backend Engineer building production multi-agent systems, GraphRAG retrieval engines and event-driven distributed backends with Python, FastAPI, LangGraph and PostgreSQL.",
+    "Senior Backend Engineer in applied AI and distributed systems: multi-agent workflows, GraphRAG retrieval and event-driven backends with Python, FastAPI, LangGraph and PostgreSQL.",
   repo: "https://github.com/vijay5158/portfolio",
 } as const;
 
@@ -30,7 +30,7 @@ export type Metric = {
   href?: string;
 };
 
-/** Headline numbers. Every figure here comes from shipped production work. */
+/** Headline numbers. Every figure is taken verbatim from the owner-provided brief. */
 export const impactMetrics: Metric[] = [
   {
     value: "40%",
@@ -47,24 +47,24 @@ export const impactMetrics: Metric[] = [
   {
     value: "35%",
     label: "faster task turnaround",
-    context: "Supervisor–worker agent workflows",
+    context: "AI operations automation platform",
     href: "/projects/ai-operations-platform/",
   },
   {
     value: "30%",
-    label: "fewer LLM tokens per conversation",
+    label: "lower LLM token consumption",
     context: "Context compression in the ops Copilot",
     href: "/projects/ai-operations-platform/",
   },
   {
     value: "60%",
     label: "lower notification latency",
-    context: "Redis Pub/Sub + WebSockets on EZ Lab",
-    href: "/projects/ez-lab/",
+    context: "Async notification services, 2025",
+    href: "/#experience",
   },
   {
     value: "10k+",
-    label: "documents behind a production RAG",
+    label: "document embeddings in a production RAG",
     context: "Consult.AI on OpenSearch + Bedrock",
     href: "/projects/consult-ai/",
   },

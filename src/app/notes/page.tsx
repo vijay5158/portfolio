@@ -5,12 +5,14 @@ import { plannedNotes } from "@/data/notes";
 import { getNotes } from "@/lib/notes";
 import { pageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = pageMetadata({
-  title: "Engineering notes",
-  description:
-    "Engineering notes by Vijay Jangra on production multi-agent systems, GraphRAG, retrieval evaluation and context engineering.",
-  path: "/notes/",
-});
+export async function generateMetadata(): Promise<Metadata> {
+  const published = (await getNotes()).filter((n) => n.status === "published").length;
+  return pageMetadata({
+    title: "Engineering notes",
+    description: `${published ? "Engineering notes" : "Planned engineering notes"} by Vijay Jangra on multi-agent systems with LangGraph, GraphRAG, retrieval evaluation and context engineering.`,
+    path: "/notes/",
+  });
+}
 
 export default async function NotesPage() {
   const notes = await getNotes();
@@ -20,8 +22,8 @@ export default async function NotesPage() {
         <p className="eyebrow">Engineering notes</p>
         <h1 className="mt-4 text-4xl font-semibold tracking-[-0.04em] text-fg sm:text-5xl">Notes on building AI systems</h1>
         <p className="mt-5 text-lg leading-relaxed text-muted">
-          Long-form write-ups on the engineering behind production agents and retrieval: design decisions, trade-offs and
-          measurements.
+          {notes.length ? "Long-form write-ups" : "Planned long-form write-ups"} on the engineering behind agents and
+          retrieval systems: design decisions, trade-offs and measurements.
         </p>
       </header>
 

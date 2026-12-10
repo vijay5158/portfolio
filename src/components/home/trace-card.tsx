@@ -9,12 +9,12 @@ const events = [
   { event: "email.received", detail: "ses → s3" },
   { event: "thread.resolved", detail: "context attached" },
   { event: "dedupe.checked", detail: "idempotent" },
-  { event: "intent.classified", detail: "new_request" },
+  { event: "intent.classified", detail: "routed" },
   { event: "supervisor.dispatched", detail: "langgraph" },
   { event: "requirements.extracted", detail: "worker agent" },
   { event: "plan.generated", detail: "pgvector + bm25" },
   { event: "expert.assigned", detail: "workspace tool" },
-  { event: "client.updated", detail: "ses outbound" },
+  { event: "client.updated", detail: "outbound email" },
 ];
 
 const TICK_MS = 900;
